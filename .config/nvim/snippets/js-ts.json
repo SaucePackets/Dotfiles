@@ -1,0 +1,43 @@
+{
+  "for": {
+    "prefix": "for",
+    "body": ["for (let ${1:index} = 0; $1 < ${2:items}.length; $1++) {", "  $0", "}"]
+  },
+  "fori": {
+    "prefix": "fori",
+    "body": [
+      "for (let ${1:index} = 0; $1 < ${2:items}.length; $1++) {",
+      "  const ${3:item} = $2[$1]",
+      "  $0",
+      "}"
+    ]
+  },
+  "forof": {
+    "prefix": "forof",
+    "body": ["for (const ${1:item} of ${2:items}) {", "  $0", "}"]
+  },
+  "forin": {
+    "prefix": "forin",
+    "body": ["for (const ${1:key} in ${2:object}) {", "  $0", "}"]
+  },
+  "fn": {
+    "prefix": "fn",
+    "body": ["function ${1:name}($2) {", "  $0", "}"]
+  },
+  "afn": {
+    "prefix": "afn",
+    "body": ["const ${1:name} = ($2) => {", "  $0", "}"]
+  },
+  "if": {
+    "prefix": "if",
+    "body": ["if (${1:condition}) {", "  $0", "}"]
+  },
+  "clg": {
+    "prefix": "clg",
+    "body": ["console.log(${1:value})"]
+  },
+  "imp": {
+    "prefix": "imp",
+    "body": ["import { ${1:name} } from \"${2:module}\""]
+  }
+}

@@ -1,16 +1,13 @@
 local opt = vim.opt -- for conciseness
 
-opt.cursorline = true
-opt.termguicolors = true
 opt.winblend = 0
 opt.wildoptions = "pum"
-opt.pumblend = 5
 opt.background = "dark"
 
--- highlight yanked text for 200ms using the "Visual" highlight group
-vim.cmd([[
-  augroup highlight_yank
-  autocmd!
-  au TextYankPost * silent! lua vim.highlight.on_yank({higroup="Visual", timeout=100})
-  augroup END
-]])
+-- highlight yanked text using the "Visual" highlight group
+vim.api.nvim_create_autocmd("TextYankPost", {
+	group = vim.api.nvim_create_augroup("highlight_yank", { clear = true }),
+	callback = function()
+		vim.hl.on_yank({ higroup = "Visual", timeout = 100 })
+	end,
+})

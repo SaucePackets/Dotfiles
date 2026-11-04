@@ -1,0 +1,11 @@
+{
+  "name": "sauce-snippets",
+  "contributes": {
+    "snippets": [
+      {
+        "language": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
+        "path": "./js-ts.json"
+      }
+    ]
+  }
+}

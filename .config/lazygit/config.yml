@@ -1,5 +1,19 @@
+customCommands:
+  - key: "C"
+    command: "git cz"
+    description: "commit with commitizen"
+    context: "files"
+    loadingText: "opening commitizen commit tool"
+    output: terminal
+gui:
+  mouseEvents: false
+  scrollHeight: 30
 git:
   # if true, periodically fetch from remote
   autoFetch: false
+  diffRenderers:
+    - command: delta --dark --paging=never --syntax-theme="Catppuccin Mocha"
 os:
+  # Used outside Neovim; inside Neovim snacks.lazygit overrides os.edit
+  # so `e` opens the file in the window lazygit was launched from.
   editPreset: 'nvim'

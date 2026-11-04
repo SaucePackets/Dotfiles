@@ -1,54 +1,74 @@
-return {
-	"lewis6991/gitsigns.nvim",
-	event = { "BufReadPre", "BufNewFile" },
-	opts = {
-		on_attach = function(bufnr)
-			local gs = package.loaded.gitsigns
+local gs = require("gitsigns")
 
-			-- which-key group
-			local wk = require("which-key")
-			wk.add({
-				{ "<leader>h", buffer = bufnr, group = "Git / Hunks" },
-			})
+gs.setup()
 
-			local function map(mode, l, r, desc)
-				vim.keymap.set(mode, l, r, { buffer = bufnr, desc = desc })
-			end
+local function map(mode, l, r, desc)
+	vim.keymap.set(mode, l, r, { desc = desc })
+end
 
-			-- Navigation
-			map("n", "]h", gs.next_hunk, "Next hunk")
-			map("n", "[h", gs.prev_hunk, "Previous hunk")
+-- Navigation
+map("n", "]h", function()
+	gs.nav_hunk("next")
+end, "Next hunk")
+map("n", "[h", function()
+	gs.nav_hunk("prev")
+end, "Previous hunk")
 
-			-- Actions
-			map("n", "<leader>hs", gs.stage_hunk, "Stage hunk")
-			map("n", "<leader>hr", gs.reset_hunk, "Reset hunk")
+-- Blame
+map("n", "<leader>gb", gs.blame_line, "Blame current line")
+map("n", "<leader>gB", gs.blame, "Blame buffer")
 
-			map("v", "<leader>hs", function()
-				gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-			end, "Stage hunk")
+-- Open the file as of the commit that last touched this line, in a new tab
+map("n", "<leader>go", function()
+	local async = require("gitsigns.async")
+	local cache = require("gitsigns.cache").cache
 
-			map("v", "<leader>hr", function()
-				gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
-			end, "Reset hunk")
+	async.run(function()
+		local bufnr = vim.api.nvim_get_current_buf()
+		local lnum = vim.api.nvim_win_get_cursor(0)[1]
+		local bcache = cache[bufnr]
+		if not bcache then
+			return
+		end
 
-			map("n", "<leader>hS", gs.stage_buffer, "Stage buffer")
-			map("n", "<leader>hR", gs.reset_buffer, "Reset buffer")
-			map("n", "<leader>hu", gs.undo_stage_hunk, "Undo stage hunk")
-			map("n", "<leader>hp", gs.preview_hunk, "Preview hunk")
+		bcache:get_blame(lnum)
+		local blame = bcache.blame
+		if not blame or not blame.entries or not blame.entries[lnum] then
+			return
+		end
 
-			map("n", "<leader>hb", function()
-				gs.blame_line({ full = true })
-			end, "Blame line")
+		local info = blame.entries[lnum]
+		local sha = info.commit.sha
 
-			map("n", "<leader>hB", gs.toggle_current_line_blame, "Toggle line blame")
+		-- Check if uncommitted (sha is all zeros)
+		if tonumber("0x" .. sha:sub(1, 8)) == 0 then
+			vim.notify("Line not committed yet", vim.log.levels.WARN)
+			return
+		end
 
-			map("n", "<leader>hd", gs.diffthis, "Diff this")
-			map("n", "<leader>hD", function()
-				gs.diffthis("~")
-			end, "Diff this ~")
+		vim.cmd.tabnew()
+		require("gitsigns.actions.diffthis").show(bufnr, sha, info.filename)
+		async.schedule()
+		pcall(vim.api.nvim_win_set_cursor, 0, { info.orig_lnum or lnum, 0 })
+	end)
+end, "Open file from blamed commit")
 
-			-- Text object
-			map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "Select hunk")
-		end,
-	},
-}
+-- Staging
+map("n", "<leader>gs", function()
+	if #(gs.get_hunks() or {}) > 0 then
+		gs.stage_buffer()
+	else
+		gs.reset_buffer_index()
+	end
+end, "Toggle stage buffer")
+map("n", "<leader>gh", gs.stage_hunk, "Toggle stage hunk")
+map("v", "<leader>gh", function()
+	gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+end, "Toggle stage hunk")
+map("n", "<leader>gR", gs.reset_hunk, "Reset hunk")
+map("v", "<leader>gR", function()
+	gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+end, "Reset hunk")
+
+-- Text object
+map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "Select hunk")

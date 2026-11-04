@@ -1,25 +1,21 @@
-vim.cmd("let g:netrw_liststyle = 3")
-
 local opt = vim.opt -- for conciseness
 
--- General Settings
-vim.wo.relativenumber = true
+-- Leader keys
+vim.g.mapleader = " "
+vim.g.maplocalleader = ","
 
-opt.encoding = "utf-8"
-opt.fileencoding = "utf-8"
+-- General Settings
 opt.number = true
--- opt["guicursor"] = ""
+opt.relativenumber = true
+opt.title = true
+opt.cursorline = true
+opt.showcmd = true
+opt.fillchars = { eob = " ", diff = "╱" }
+opt.scrolloff = 10
+opt.sidescrolloff = 8
 
 opt.spelllang = "en_us"
 opt.spell = true
-opt.showcmd = true
-opt.fillchars = { eob = " " }
-opt.title = true
-opt.hlsearch = true
-opt.cmdheight = 1
-opt.laststatus = 2
-opt.scrolloff = 5
-opt.ignorecase = true -- Case insensitive searching UNLESS /C or capital in search
 
 -- Undercurl
 vim.cmd([[let &t_Cs = "\e[4:3m"]])
@@ -33,39 +29,97 @@ opt.splitbelow = true
 opt.splitright = true
 
 -- tabs & indentation
-opt.tabstop = 2 -- 2 spaces for tabs
-opt.shiftwidth = 2 -- 2 spaces for indent width
+opt.tabstop = 2
+opt.shiftwidth = 2
+opt.softtabstop = 2
 opt.expandtab = true
-opt.autoindent = true -- auto indent
--- opt.smartindent = true
--- opt.smarttab = true
+opt.autoindent = true
+opt.smartindent = true
 
 -- line wrapping
-opt.wrap = false -- disable line wrapping
-opt.linebreak = true -- enable linebreak
+opt.wrap = false
+opt.linebreak = true
 
 -- search settings
+opt.hlsearch = true
 opt.ignorecase = true -- ignore case when searching
 opt.smartcase = true -- if you include mixed case in your search, assumes you want case-sensitive
 
--- cursor line
-opt.cursorline = true -- highlight the current cursor line
-
+-- Visual settings
+opt.termguicolors = true
 opt.signcolumn = "yes" -- show sign column so that text doesn't shift
+opt.showmatch = true
+opt.matchtime = 2
+opt.cmdheight = 0 -- floating cmdline via ui2 + tiny-cmdline
+opt.laststatus = 3 -- global statusline
+opt.completeopt = "menuone,noinsert,noselect"
+opt.pumheight = 10
+opt.pumblend = 10
+opt.winborder = "rounded" -- default border for floating windows
 
--- clipboard
+-- File handling
+opt.writebackup = false
+opt.swapfile = false
+opt.undofile = true
+opt.undodir = vim.fn.expand("~/.cache/nvim/undodir")
+opt.updatetime = 300
+opt.timeoutlen = 500
+opt.ttimeoutlen = 0
+
+-- Behavior settings
+opt.path:append("**")
+opt.wildignore:append({ "*/node_modules/*", "*.o", "*.obj", "*.pyc", "*.class", "*.jar" })
+opt.wildmode = "longest:full,full"
 opt.clipboard:append("unnamedplus") -- use system clipboard as default register
-
--- backspace
-opt.backspace = "indent,eol,start" -- allow backspace on indent, end of line or insert mode start position
+opt.backspace = "indent,eol,start"
 
 -- Concealer for Neorg and obsidian
 opt.conceallevel = 2
 
--- Set fold method to 'indent'
-opt.foldmethod = "indent"
+-- Treesitter folds, all open by default
+opt.foldmethod = "expr"
+opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+opt.foldlevel = 99
 
--- Set initial fold level to 99 (open all folds by default)
-opt.foldlevelstart = 99
+-- Built-in netrw (oil replaces it, but keep it sane)
+vim.g.netrw_keepdir = 0
+vim.g.netrw_localcopydircmd = "cp -r"
 
-opt.termguicolors = true
+-- For floating cmdline and messages
+require("vim._core.ui2").enable({
+	enable = true,
+	msg = {
+		targets = {
+			[""] = "msg",
+			empty = "cmd",
+			bufwrite = "msg",
+			confirm = "cmd",
+			emsg = "pager",
+			echo = "msg",
+			echomsg = "msg",
+			echoerr = "pager",
+			completion = "cmd",
+			list_cmd = "pager",
+			lua_error = "pager",
+			lua_print = "msg",
+			progress = "pager",
+			rpc_error = "pager",
+			quickfix = "msg",
+			search_cmd = "cmd",
+			search_count = "cmd",
+			shell_cmd = "pager",
+			shell_err = "pager",
+			shell_out = "pager",
+			shell_ret = "msg",
+			undo = "msg",
+			verbose = "pager",
+			wildlist = "cmd",
+			wmsg = "msg",
+			typed_cmd = "cmd",
+		},
+		cmd = { height = 0.5 },
+		dialog = { height = 0.5 },
+		msg = { height = 0.3, timeout = 5000 },
+		pager = { height = 0.5 },
+	},
+})
